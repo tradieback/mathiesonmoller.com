@@ -18,12 +18,15 @@
   <meta property="og:title" content="Mathieson Moller">
   <meta property="og:description" content="Residential Developments · Wellington">
   <meta property="og:image" content="https://mathiesonmoller.com/mathieson_original_portrait.jpg">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="640">
+  <meta property="og:image:width" content="1080">
+  <meta property="og:image:height" content="1350">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mathieson Moller">
   <meta name="twitter:description" content="Residential Developments · Wellington">
   <meta name="twitter:image" content="https://mathiesonmoller.com/mathieson_original_portrait.jpg">
+
+  <!-- Pre-cache vCard portrait so 'Save to Contacts' is instantaneous (<50ms) -->
+  <link rel="preload" href="portrait_b64.txt" as="fetch" crossorigin="anonymous">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -624,19 +627,36 @@
       alert("Settings saved! Passcode is now: " + passcode);
     }
 
-    // 4. Download vCard with Embedded Photo
-    async function downloadVCard() {
-      let photoLine = "";
+    // 4. Download vCard with Embedded Photo (Instantaneous via In-Memory Pre-cache)
+    let cachedPortraitB64 = "";
+    async function preloadVCardPhoto() {
       try {
         const response = await fetch('portrait_b64.txt');
         if (response.ok) {
-          const b64 = (await response.text()).trim();
-          if (b64) {
-            photoLine = `PHOTO;ENCODING=b;TYPE=JPEG:${b64}\r\n`;
-          }
+          cachedPortraitB64 = (await response.text()).trim();
         }
       } catch (err) {
-        console.warn("Could not load portrait for vCard embed:", err);
+        console.warn("vCard photo pre-cache notice:", err);
+      }
+    }
+    // Launch background prefetch immediately on script execution
+    preloadVCardPhoto();
+
+    async function downloadVCard() {
+      let photoLine = "";
+      if (!cachedPortraitB64) {
+        try {
+          const response = await fetch('portrait_b64.txt');
+          if (response.ok) {
+            cachedPortraitB64 = (await response.text()).trim();
+          }
+        } catch (err) {
+          console.warn("Could not load portrait for vCard embed:", err);
+        }
+      }
+
+      if (cachedPortraitB64) {
+        photoLine = `PHOTO;ENCODING=b;TYPE=JPEG:${cachedPortraitB64}\r\n`;
       }
 
       const vcardData = [
