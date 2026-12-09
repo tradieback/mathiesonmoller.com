@@ -179,16 +179,34 @@
       <div class="absolute -inset-0.5 bg-gradient-to-r from-teal-500/10 via-amber-500/10 to-blue-500/10 rounded-3xl blur-lg opacity-40 group-hover:opacity-80 transition duration-700 pointer-events-none"></div>
 
       <div class="w-full rounded-2xl overflow-hidden relative border border-neutral-800/90 bg-neutral-950 shadow-2xl">
-        <div class="w-full aspect-video relative">
-          <iframe
-            id="lifestyle-video"
-            data-src="https://www.youtube-nocookie.com/embed/E3waRogJpjU?rel=0&modestbranding=1&playsinline=1&color=white"
-            title="Video"
-            class="w-full h-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
+        <div class="w-full aspect-video relative cursor-pointer" onclick="toggleVideoPlayback()">
+          <video 
+            id="lifestyle-video" 
+            playsinline 
+            muted 
+            loop 
+            preload="metadata" 
+            class="w-full h-full object-cover">
+            <source src="lifestyle_reel.mp4" type="video/mp4">
+          </video>
+
+          <!-- Clean Minimal Audio Toggle (Top Right) -->
+          <div class="absolute top-2.5 right-2.5 pointer-events-auto">
+            <button 
+              id="audio-toggle-btn" 
+              onclick="toggleAudio(event)" 
+              class="text-[9px] font-mono text-neutral-200 bg-black/65 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 hover:bg-white hover:text-black transition-all flex items-center gap-1.5 shadow active:scale-95">
+              <span id="audio-icon">🔇</span> 
+              <span id="audio-label">Tap for sound</span>
+            </button>
+          </div>
+
+          <!-- Clean Minimal Play/Pause Button (Bottom Right) -->
+          <div class="absolute bottom-2.5 right-2.5 pointer-events-auto">
+            <div class="w-7 h-7 rounded-full bg-white/90 text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform" onclick="toggleVideoPlayback(event)">
+              <svg id="play-pause-icon" class="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -365,11 +383,52 @@
       }
     }
 
-    // Video Loader (Loads YouTube embed only after unlock)
+    // Video Control Functions
     function playLifestyleVideoSilently() {
-      const iframe = document.getElementById('lifestyle-video');
-      if (iframe && !iframe.src && iframe.dataset.src) {
-        iframe.src = iframe.dataset.src;
+      const vid = document.getElementById('lifestyle-video');
+      const icon = document.getElementById('play-pause-icon');
+      if (vid) {
+        vid.muted = true;
+        vid.play().then(() => {
+          if (icon) icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        }).catch(e => console.log('Autoplay muted handled:', e));
+      }
+    }
+
+    function toggleVideoPlayback(e) {
+      if (e) e.stopPropagation();
+      const vid = document.getElementById('lifestyle-video');
+      const icon = document.getElementById('play-pause-icon');
+      if (!vid) return;
+
+      if (vid.paused) {
+        vid.play();
+        if (icon) icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      } else {
+        vid.pause();
+        if (icon) icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    function toggleAudio(e) {
+      if (e) e.stopPropagation();
+      const vid = document.getElementById('lifestyle-video');
+      const audioIcon = document.getElementById('audio-icon');
+      const audioLabel = document.getElementById('audio-label');
+      const icon = document.getElementById('play-pause-icon');
+      if (!vid) return;
+
+      vid.muted = !vid.muted;
+      if (vid.muted) {
+        audioIcon.innerText = '🔇';
+        audioLabel.innerText = 'Tap for sound';
+      } else {
+        audioIcon.innerText = '🔊';
+        audioLabel.innerText = 'Sound On';
+        if (vid.paused) {
+          vid.play();
+          if (icon) icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        }
       }
     }
 
