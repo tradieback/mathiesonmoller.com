@@ -12,18 +12,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-  <!-- Open Graph & iMessage / WhatsApp Preview -->
-  <meta property="og:type" content="profile">
+  <!-- Block search engines from indexing this private page -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+
+  <!-- Open Graph & iMessage / WhatsApp Preview (Private) -->
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://mathiesonmoller.com">
   <meta property="og:title" content="Mathieson Moller">
-  <meta property="og:description" content="Residential Developments · Wellington">
-  <meta property="og:image" content="https://mathiesonmoller.com/mathieson_original_portrait.jpg">
-  <meta property="og:image:width" content="1080">
-  <meta property="og:image:height" content="1350">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:description" content="Private Access · Wellington">
+  <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Mathieson Moller">
-  <meta name="twitter:description" content="Residential Developments · Wellington">
-  <meta name="twitter:image" content="https://mathiesonmoller.com/mathieson_original_portrait.jpg">
+  <meta name="twitter:description" content="Private Access · Wellington">
 
   <!-- Pre-cache vCard portrait so 'Save to Contacts' is instantaneous (<50ms) -->
   <link rel="preload" href="portrait_b64.txt" as="fetch" crossorigin="anonymous">
@@ -109,7 +108,7 @@
   <!-- ============================================================== -->
   <!-- 2. MAIN EDITORIAL DOSSIER (VERTICAL SCROLL WIREFRAME LAYOUT)   -->
   <!-- ============================================================== -->
-  <main id="main-content" class="w-full max-w-[420px] py-4 space-y-5 opacity-0 transition-opacity duration-700">
+  <main id="main-content" class="hidden w-full max-w-[420px] py-4 space-y-5 opacity-0 transition-opacity duration-700">
     
     <!-- TOP HEADER -->
     <header class="w-full border-b border-neutral-800/80 pb-3.5">
@@ -400,9 +399,9 @@
   <script>
     let phone = localStorage.getItem('mm_direct_phone') || "+6421560236";
     let passcode = (localStorage.getItem('mm_direct_passcode') || "DISCOVER").toUpperCase();
-    const backupCodes = ["DISCOVER", "MM01", "NEGRONI", "WELLINGTON", "MATHIESON", "COFFEE", "FLATWHITE"];
+    const backupCodes = ["DISCOVER", "MM01", "NEGRONI"];
 
-    // 1. Passcode & Persistent Unlock Logic
+    // 1. Passcode Unlock Logic (Always requires passcode or valid invite URL)
     function handleUnlock(e) {
       e.preventDefault();
       const input = document.getElementById('passcode-input');
@@ -411,7 +410,6 @@
       const formBox = input.closest('form');
 
       if (val === passcode || backupCodes.includes(val)) {
-        localStorage.setItem('mm_card_unlocked', 'true');
         errorMsg.classList.add('hidden');
         revealCard(true);
       } else {
@@ -429,11 +427,13 @@
         lock.classList.add('opacity-0', 'scale-95');
         setTimeout(() => {
           lock.classList.add('hidden');
-          main.classList.remove('opacity-0');
+          main.classList.remove('hidden');
+          requestAnimationFrame(() => main.classList.remove('opacity-0'));
           playLifestyleVideoSilently();
         }, 500);
       } else {
         lock.classList.add('hidden');
+        main.classList.remove('hidden');
         main.classList.remove('opacity-0');
         playLifestyleVideoSilently();
       }
@@ -659,7 +659,7 @@
       const lock = document.getElementById('lock-screen');
       const main = document.getElementById('main-content');
       lock.classList.remove('hidden', 'opacity-0', 'scale-95');
-      main.classList.add('opacity-0');
+      main.classList.add('opacity-0', 'hidden');
       toggleConfigModal();
       document.getElementById('passcode-input').value = '';
       setTimeout(() => document.getElementById('passcode-input').focus(), 200);
@@ -669,6 +669,9 @@
       updateLinks();
       updateWellingtonClock();
       setInterval(updateWellingtonClock, 30000);
+
+      // Clear any old persistent unlock flag so bare mathiesonmoller.com is ALWAYS locked
+      localStorage.removeItem('mm_card_unlocked');
 
       // Triple-click on Mathieson Moller header to open admin settings
       const trigger = document.getElementById('secret-admin-trigger');
@@ -685,20 +688,18 @@
         });
       }
 
-      // Check URL query parameters for instant QR auto-unlock (?code=DISCOVER or ?pass=discover)
+      // Check URL query parameters for direct invite auto-unlock (?code=DISCOVER)
       const urlParams = new URLSearchParams(window.location.search);
       const urlCode = (urlParams.get('code') || urlParams.get('pass') || "").trim().toUpperCase();
-      const alreadyUnlocked = localStorage.getItem('mm_card_unlocked') === 'true';
 
-      if ((urlCode && (urlCode === passcode || backupCodes.includes(urlCode))) || alreadyUnlocked) {
-        localStorage.setItem('mm_card_unlocked', 'true');
+      if (urlCode && (urlCode === passcode || backupCodes.includes(urlCode))) {
         revealCard(false);
       } else {
-        // Show lock screen & focus input
+        // Show lock screen & keep content completely hidden
         const lock = document.getElementById('lock-screen');
         const main = document.getElementById('main-content');
         lock.classList.remove('hidden', 'opacity-0', 'scale-95');
-        main.classList.add('opacity-0');
+        main.classList.add('opacity-0', 'hidden');
         setTimeout(() => document.getElementById('passcode-input').focus(), 300);
       }
     });
