@@ -200,7 +200,7 @@
       <div class="h-[1px] flex-1 bg-neutral-800"></div>
     </div>
 
-    <!-- 2x3 PHOTO GRID -->
+    <!-- 2x2 PHOTO GRID -->
     <section class="grid grid-cols-2 gap-3">
       
       <!-- Tile 1: Golden Hour Ocean Smile -->
@@ -214,55 +214,33 @@
           class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none">
       </div>
 
-      <!-- Tile 2: City Skyline Dinner -->
+      <!-- Tile 2: Island Lagoons Kayak -->
       <div 
         id="tile-2"
         class="aspect-[4/5] rounded-2xl overflow-hidden relative border border-neutral-800/80 bg-neutral-950 shadow-lg cursor-pointer group transition-all duration-300"
         onclick="openLightboxIndex(2)">
-        <img 
-          src="mathieson_city_skyline.jpg" 
-          alt="City Skyline Dinner" 
-          class="w-full h-full object-cover object-[72%_center] group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none">
-      </div>
-
-      <!-- Tile 3: Island Lagoons Kayak -->
-      <div 
-        id="tile-3"
-        class="aspect-[4/5] rounded-2xl overflow-hidden relative border border-neutral-800/80 bg-neutral-950 shadow-lg cursor-pointer group transition-all duration-300"
-        onclick="openLightboxIndex(3)">
         <img 
           src="mathieson_kayak_lagoon.jpg" 
           alt="Kayak Lagoon" 
           class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none">
       </div>
 
-      <!-- Tile 4: 5150 Triathlon Swim -->
+      <!-- Tile 3: 5150 Triathlon Swim -->
       <div 
-        id="tile-4"
+        id="tile-3"
         class="aspect-[4/5] rounded-2xl overflow-hidden relative border border-neutral-800/80 bg-neutral-950 shadow-lg cursor-pointer group transition-all duration-300"
-        onclick="openLightboxIndex(4)">
+        onclick="openLightboxIndex(3)">
         <img 
           src="mathieson_triathlon_vertical.jpg" 
           alt="5150 Triathlon" 
           class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none">
       </div>
 
-      <!-- Tile 5: Kawasaki Ninja -->
+      <!-- Tile 4: Sunset Swim Silhouette -->
       <div 
-        id="tile-5"
+        id="tile-4"
         class="aspect-[4/5] rounded-2xl overflow-hidden relative border border-neutral-800/80 bg-neutral-950 shadow-lg cursor-pointer group transition-all duration-300"
-        onclick="openLightboxIndex(5)">
-        <img 
-          src="mathieson_ninja_motorcycle.jpg" 
-          alt="Kawasaki Ninja" 
-          class="w-full h-full object-cover object-[70%_center] group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none">
-      </div>
-
-      <!-- Tile 6: Sunset Swim Silhouette -->
-      <div 
-        id="tile-6"
-        class="aspect-[4/5] rounded-2xl overflow-hidden relative border border-neutral-800/80 bg-neutral-950 shadow-lg cursor-pointer group transition-all duration-300"
-        onclick="openLightboxIndex(6)">
+        onclick="openLightboxIndex(4)">
         <img 
           src="mathieson_sunset_silhouette.jpg" 
           alt="Sunset Swim" 
@@ -399,10 +377,8 @@
     const gallery = [
       { src: 'mathieson_original_portrait.jpg', caption: '' },
       { src: 'mathieson_ocean_swim_smile.jpg', caption: '' },
-      { src: 'mathieson_city_skyline.jpg', caption: '' },
       { src: 'mathieson_kayak_lagoon.jpg', caption: '' },
       { src: 'mathieson_triathlon_vertical.jpg', caption: '' },
-      { src: 'mathieson_ninja_motorcycle.jpg', caption: '' },
       { src: 'mathieson_sunset_silhouette.jpg', caption: '' }
     ];
     let activeIndex = 0;
